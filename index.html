@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQL — Anderson Quantrend Limited</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   CSS RESET & BASE
+   ============================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --graphite: #1a1a2e;
+  --graphite-light: #2d2d44;
+  --charcoal: #16213e;
+  --slate: #0f3460;
+  --teal: #0d9488;
+  --teal-light: #14b8a6;
+  --teal-glow: rgba(13, 148, 136, 0.15);
+  --teal-subtle: rgba(13, 148, 136, 0.08);
+  --gray-50: #fafafa;
+  --gray-100: #f4f4f5;
+  --gray-200: #e4e4e7;
+  --gray-300: #d4d4d8;
+  --gray-400: #a1a1aa;
+  --gray-500: #71717a;
+  --gray-600: #52525b;
+  --gray-700: #3f3f46;
+  --gray-800: #27272a;
+  --gray-900: #18181b;
+  --white: #ffffff;
+  --font: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font);
+  color: var(--gray-800);
+  background: var(--graphite);
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--teal); color: var(--white); }
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+nav {
+  position: fixed;
+  top: 0; left: 0; width: 100%;
+  z-index: 1000;
+  padding: 1.25rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+nav.scrolled {
+  background: rgba(26, 26, 46, 0.95);
+  backdrop-filter: blur(20px);
+  padding: 0.8rem 3rem;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Nav starts invisible, fades in with hero text */
+nav { opacity: 0; transition: opacity 0.8s ease, background 0.4s, padding 0.4s; }
+nav.visible { opacity: 1; }
+
+.nav-logo {
+  font-size: 1.5rem; font-weight: 800;
+  color: var(--white); letter-spacing: 0.15em;
+  text-decoration: none;
+}
+.nav-logo span {
+  color: var(--teal-light); font-weight: 300;
+  font-size: 0.7rem; letter-spacing: 0.3em;
+  display: block; margin-top: -4px;
+}
+
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  color: rgba(255,255,255,0.7); text-decoration: none;
+  font-size: 0.82rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  transition: color 0.3s; position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute;
+  bottom: -4px; left: 0; width: 0; height: 1px;
+  background: var(--teal-light); transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+  padding: 0.5rem 1.5rem !important;
+  border: 1px solid rgba(255,255,255,0.2) !important;
+  border-radius: 4px; transition: all 0.3s !important;
+}
+.nav-cta:hover {
+  border-color: var(--teal-light) !important;
+  background: rgba(13, 148, 136, 0.1);
+}
+
+.nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+.nav-toggle span { width: 24px; height: 2px; background: var(--white); transition: all 0.3s; }
+
+/* ============================================
+   HERO SECTION — MURMURATION FIRST
+   ============================================ */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--graphite);
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center; max-width: 850px;
+  padding: 0 2rem;
+}
+
+/* Hero text starts completely hidden — JS reveals after delay */
+.hero-content > * {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-content.revealed > * { opacity: 1; transform: translateY(0); }
+.hero-content.revealed > :nth-child(1) { transition-delay: 0s; }
+.hero-content.revealed > :nth-child(2) { transition-delay: 0.25s; }
+.hero-content.revealed > :nth-child(3) { transition-delay: 0.5s; }
+.hero-content.revealed > :nth-child(4) { transition-delay: 0.8s; }
+
+.hero-tagline {
+  font-size: 0.85rem; font-weight: 500;
+  letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--teal-light); margin-bottom: 2rem;
+}
+.hero-headline {
+  font-size: clamp(2.5rem, 5.5vw, 4.2rem);
+  font-weight: 300; color: var(--white);
+  line-height: 1.15; margin-bottom: 1.5rem;
+}
+.hero-headline em {
+  font-style: italic; color: var(--teal-light); font-weight: 400;
+}
+.hero-sub {
+  font-size: 1.1rem; color: rgba(255,255,255,0.5);
+  max-width: 560px; margin: 0 auto 3rem;
+  font-weight: 300; line-height: 1.8;
+}
+.hero-cta-group { display: flex; gap: 1.25rem; justify-content: center; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.9rem 2.2rem; background: var(--teal); color: var(--white);
+  border: none; border-radius: 4px;
+  font-family: var(--font); font-size: 0.85rem;
+  font-weight: 600; letter-spacing: 0.06em;
+  text-decoration: none; cursor: pointer; transition: all 0.3s;
+}
+.btn-primary:hover {
+  background: var(--teal-light); transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(13, 148, 136, 0.3);
+}
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.9rem 2.2rem; background: transparent;
+  color: rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.2); border-radius: 4px;
+  font-family: var(--font); font-size: 0.85rem; font-weight: 500;
+  letter-spacing: 0.06em; text-decoration: none;
+  cursor: pointer; transition: all 0.3s;
+}
+.btn-secondary:hover {
+  border-color: rgba(255,255,255,0.5); color: var(--white);
+  background: rgba(255,255,255,0.05);
+}
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  color: var(--teal); font-size: 0.85rem; font-weight: 600;
+  text-decoration: none; letter-spacing: 0.04em;
+  transition: all 0.3s; padding: 0.5rem 0;
+  border-bottom: 1px solid transparent;
+}
+.btn-ghost:hover { border-bottom-color: var(--teal); }
+
+.hero-scroll-indicator {
+  position: absolute; bottom: 2.5rem; left: 50%;
+  transform: translateX(-50%); z-index: 2;
+  opacity: 0; transition: opacity 1s;
+}
+.hero-scroll-indicator.visible { opacity: 1; }
+.hero-scroll-indicator .line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--teal-light), transparent);
+  margin: 0 auto;
+  animation: scrollPulse 2s infinite;
+}
+
+/* ============================================
+   SECTION BASE
+   ============================================ */
+section { padding: 7rem 3rem; }
+.section-dark { background: var(--graphite); color: var(--white); }
+.section-light { background: var(--white); }
+.section-alt { background: var(--gray-50); }
+.container { max-width: 1200px; margin: 0 auto; }
+
+.section-label {
+  font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 1rem;
+}
+.section-dark .section-label { color: var(--teal-light); }
+
+.section-title {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 300; line-height: 1.2; margin-bottom: 1.5rem;
+}
+.section-dark .section-title { color: var(--white); }
+
+.section-intro {
+  font-size: 1.1rem; color: var(--gray-500);
+  max-width: 680px; line-height: 1.8;
+  margin-bottom: 4rem; font-weight: 300;
+}
+.section-dark .section-intro { color: rgba(255,255,255,0.5); }
+
+/* ============================================
+   WHAT WE SEE — PHILOSOPHY (surface level, inviting)
+   ============================================ */
+#philosophy { position: relative; overflow: hidden; }
+
+.philosophy-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+}
+.philosophy-visual {
+  position: relative; height: 420px;
+  border-radius: 8px; overflow: hidden;
+  background: var(--graphite);
+}
+#philosophy-canvas { width: 100%; height: 100%; }
+
+.philosophy-text h3 {
+  font-size: 1.6rem; font-weight: 400;
+  margin-bottom: 1.5rem; line-height: 1.4;
+}
+.philosophy-text p {
+  color: var(--gray-500); margin-bottom: 1.25rem;
+  font-weight: 300; font-size: 1.02rem;
+}
+.philosophy-text .highlight { color: var(--teal); font-weight: 500; }
+
+.philosophy-divider { width: 40px; height: 2px; background: var(--teal); margin: 2rem 0; }
+
+/* ============================================
+   PATHWAY CARDS — "go deeper" navigation
+   ============================================ */
+.pathways-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem; margin-top: 4rem;
+}
+
+.pathway-card {
+  position: relative; overflow: hidden;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px; padding: 2.5rem 2rem;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none; display: block;
+}
+.pathway-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  opacity: 0; transition: opacity 0.4s;
+}
+.pathway-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(13, 148, 136, 0.2);
+  transform: translateY(-4px);
+}
+.pathway-card:hover::before { opacity: 1; }
+
+.pathway-depth {
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--teal-light); margin-bottom: 0.75rem;
+}
+.pathway-title {
+  font-size: 1.2rem; font-weight: 600;
+  color: var(--white); margin-bottom: 0.5rem; line-height: 1.3;
+}
+.pathway-desc {
+  font-size: 0.88rem; color: rgba(255,255,255,0.45);
+  line-height: 1.6; margin-bottom: 1.25rem; font-weight: 300;
+}
+.pathway-link {
+  font-size: 0.8rem; color: var(--teal-light);
+  font-weight: 600; letter-spacing: 0.05em;
+}
+
+/* ============================================
+   CATEGORY ERRORS — condensed surface preview
+   ============================================ */
+.errors-preview {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+}
+.error-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px; padding: 2rem;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative; overflow: hidden;
+}
+.error-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  opacity: 0; transition: opacity 0.4s;
+}
+.error-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(13, 148, 136, 0.2);
+  transform: translateY(-4px);
+}
+.error-card:hover::before { opacity: 1; }
+
+.error-number {
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--teal-light);
+  margin-bottom: 0.75rem; text-transform: uppercase;
+}
+.error-title {
+  font-size: 1rem; font-weight: 600;
+  color: var(--white); margin-bottom: 0.6rem; line-height: 1.35;
+}
+.error-desc {
+  font-size: 0.85rem; color: rgba(255,255,255,0.45);
+  line-height: 1.6; font-weight: 300;
+}
+
+/* ============================================
+   APPROACH: DARE & CQI
+   ============================================ */
+.approach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+
+.approach-card {
+  background: var(--white); border: 1px solid var(--gray-200);
+  border-radius: 8px; padding: 3rem; transition: all 0.4s;
+}
+.approach-card:hover {
+  border-color: var(--teal);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+}
+
+.approach-icon {
+  width: 48px; height: 48px; border-radius: 8px;
+  background: var(--teal-subtle);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.5rem;
+}
+.approach-icon svg { width: 24px; height: 24px; stroke: var(--teal); }
+
+.approach-card h3 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.25rem; }
+.approach-card .trademark {
+  font-size: 0.7rem; color: var(--teal); font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  margin-bottom: 1rem; display: block;
+}
+.approach-card p {
+  color: var(--gray-500); font-size: 0.95rem;
+  font-weight: 300; line-height: 1.7; margin-bottom: 1rem;
+}
+
+.approach-features { list-style: none; margin-top: 1.5rem; }
+.approach-features li {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  padding: 0.5rem 0; font-size: 0.9rem; color: var(--gray-600);
+}
+.approach-features li::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--teal);
+  margin-top: 0.55rem; flex-shrink: 0;
+}
+
+/* ============================================
+   TEAM
+   ============================================ */
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+
+.team-card {
+  text-align: center; padding: 2.5rem 2rem;
+  border-radius: 8px; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06); transition: all 0.4s;
+}
+.team-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-4px); }
+
+.team-avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--graphite-light), var(--slate));
+  margin: 0 auto 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 300; color: var(--teal-light);
+  border: 2px solid rgba(13, 148, 136, 0.2);
+}
+.team-name { font-size: 1.15rem; font-weight: 600; color: var(--white); margin-bottom: 0.25rem; }
+.team-role {
+  font-size: 0.78rem; color: var(--teal-light); font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem;
+}
+.team-bio {
+  font-size: 0.88rem; color: rgba(255,255,255,0.5);
+  line-height: 1.65; font-weight: 300;
+}
+
+/* ============================================
+   INSIGHTS
+   ============================================ */
+.insights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+.insight-card {
+  border: 1px solid var(--gray-200); border-radius: 8px;
+  padding: 2rem; transition: all 0.4s; cursor: pointer;
+}
+.insight-card:hover {
+  border-color: var(--teal); transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.05);
+}
+
+.insight-tag {
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 0.75rem;
+  display: inline-block; background: var(--teal-subtle);
+  padding: 0.25rem 0.75rem; border-radius: 3px;
+}
+.insight-title {
+  font-size: 1.15rem; font-weight: 600;
+  margin-bottom: 0.75rem; line-height: 1.35; color: var(--gray-800);
+}
+.insight-excerpt {
+  font-size: 0.88rem; color: var(--gray-500);
+  line-height: 1.65; font-weight: 300;
+}
+.insight-meta {
+  margin-top: 1.25rem; font-size: 0.75rem;
+  color: var(--gray-400); font-weight: 500;
+}
+
+/* ============================================
+   CONTACT
+   ============================================ */
+#contact { position: relative; overflow: hidden; }
+
+.contact-inner {
+  text-align: center; max-width: 700px;
+  margin: 0 auto; position: relative; z-index: 2;
+}
+.contact-inner .section-title { color: var(--white); }
+.contact-inner p {
+  color: rgba(255,255,255,0.5); font-size: 1.05rem;
+  font-weight: 300; line-height: 1.8; margin-bottom: 2.5rem;
+}
+
+.contact-form {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1rem; text-align: left; margin-bottom: 1rem;
+}
+.contact-form .full-width { grid-column: 1 / -1; }
+
+.contact-form input, .contact-form textarea {
+  width: 100%; padding: 0.85rem 1.2rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px; color: var(--white);
+  font-family: var(--font); font-size: 0.9rem;
+  transition: all 0.3s; outline: none;
+}
+.contact-form input::placeholder, .contact-form textarea::placeholder {
+  color: rgba(255,255,255,0.3);
+}
+.contact-form input:focus, .contact-form textarea:focus {
+  border-color: var(--teal); background: rgba(13, 148, 136, 0.05);
+}
+.contact-form textarea { min-height: 120px; resize: vertical; }
+.contact-form .btn-primary {
+  grid-column: 1 / -1; justify-content: center; padding: 1rem; font-size: 0.9rem;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+footer { background: #111122; padding: 3rem; }
+.footer-content {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-brand { font-size: 1.1rem; font-weight: 700; color: var(--white); letter-spacing: 0.15em; }
+.footer-legal { font-size: 0.75rem; color: rgba(255,255,255,0.3); font-weight: 300; }
+.footer-links { display: flex; gap: 2rem; }
+.footer-links a {
+  font-size: 0.78rem; color: rgba(255,255,255,0.4);
+  text-decoration: none; transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--teal-light); }
+
+/* ============================================
+   QUOTE SECTION
+   ============================================ */
+.quote-section {
+  padding: 6rem 3rem; text-align: center;
+  background: var(--gray-50);
+  border-top: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--gray-200);
+  position: relative; overflow: hidden;
+}
+.quote-text {
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  font-weight: 300; color: var(--gray-700);
+  max-width: 800px; margin: 0 auto;
+  line-height: 1.6; font-style: italic;
+  position: relative; z-index: 2;
+}
+.quote-text em { color: var(--teal); font-style: normal; font-weight: 500; }
+.quote-attr {
+  margin-top: 1.5rem; font-size: 0.82rem;
+  color: var(--gray-400); font-weight: 500;
+  letter-spacing: 0.1em; position: relative; z-index: 2;
+}
+
+/* ============================================
+   SECTION CANVASES (background particles)
+   ============================================ */
+.section-canvas {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.5); transform-origin: top; }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+.reveal-delay-6 { transition-delay: 0.6s; }
+
+/* ============================================
+   METRICS BAR
+   ============================================ */
+.metrics-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 2rem; padding: 4rem 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-top: 4rem;
+}
+.metric { text-align: center; }
+.metric-value {
+  font-size: 2.5rem; font-weight: 300;
+  color: var(--teal-light); line-height: 1; margin-bottom: 0.5rem;
+}
+.metric-label {
+  font-size: 0.75rem; color: rgba(255,255,255,0.4);
+  font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .errors-preview { grid-template-columns: repeat(2, 1fr); }
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+  .insights-grid { grid-template-columns: repeat(2, 1fr); }
+  .metrics-bar { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+  .pathways-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  nav.scrolled { padding: 0.7rem 1.5rem; }
+  .nav-links { display: none; }
+  .nav-toggle { display: flex; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 100%; left: 0; width: 100%;
+    background: rgba(26, 26, 46, 0.98);
+    padding: 1.5rem 2rem; gap: 1.2rem;
+  }
+  section { padding: 4rem 1.5rem; }
+  .hero-headline { font-size: 2.2rem; }
+  .hero-cta-group { flex-direction: column; align-items: center; }
+  .philosophy-grid { grid-template-columns: 1fr; }
+  .errors-preview { grid-template-columns: 1fr; }
+  .approach-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; }
+  .insights-grid { grid-template-columns: 1fr; }
+  .contact-form { grid-template-columns: 1fr; }
+  .metrics-bar { grid-template-columns: 1fr; gap: 1.5rem; }
+  .footer-content { flex-direction: column; gap: 1rem; }
+  .pathways-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     NAVIGATION (fades in with hero text)
+     ============================================ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">AQL<span>ANDERSON QUANTREND</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#philosophy">Our Thinking</a></li>
+    <li><a href="#framework">Framework</a></li>
+    <li><a href="#approach">Methodology</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#insights">Insights</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ============================================
+     HERO — MURMURATION FIRST, TEXT FADES IN
+     ============================================ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content" id="heroContent">
+    <p class="hero-tagline">Clarity from Complexity</p>
+    <h1 class="hero-headline">Markets are not machines.<br>They are <em>murmurations.</em></h1>
+    <p class="hero-sub">Something emerges when many things interact. Understanding what that is changes everything about how you invest.</p>
+    <div class="hero-cta-group">
+      <a href="#philosophy" class="btn-primary">Explore the Idea &rarr;</a>
+      <a href="#approach" class="btn-secondary">See How It Works</a>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator" id="heroScroll"><div class="line"></div></div>
+</section>
+
+<!-- ============================================
+     WHAT WE SEE — PHILOSOPHY (Surface Level)
+     ============================================ -->
+<section id="philosophy" class="section-light">
+  <div class="container">
+    <div class="philosophy-grid">
+      <div class="philosophy-visual reveal">
+        <canvas id="philosophy-canvas"></canvas>
+      </div>
+      <div class="philosophy-text">
+        <p class="section-label reveal">What We See</p>
+        <h3 class="reveal reveal-delay-1">What if the way we think about markets isn't just <span class="highlight">incomplete</span>&mdash;but the <span class="highlight">wrong category</span> entirely?</h3>
+        <div class="philosophy-divider reveal reveal-delay-2"></div>
+        <p class="reveal reveal-delay-3">Watch the particles on the left. No single point controls the pattern. The shape emerges from how they interact. You can't predict it by studying any one particle in isolation.</p>
+        <p class="reveal reveal-delay-4">Markets work the same way. They are complex adaptive systems&mdash;closer to a murmuration of data than a machine to be engineered. The difference matters more than you might think.</p>
+        <p class="reveal reveal-delay-5">AQL was built around this insight. Not better answers to the usual questions, but a fundamentally different set of questions.</p>
+        <a href="#framework" class="btn-ghost reveal reveal-delay-5">Discover the framework &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     QUOTE
+     ============================================ -->
+<div class="quote-section">
+  <canvas id="quote-canvas" class="section-canvas"></canvas>
+  <div class="container reveal">
+    <p class="quote-text">&ldquo;The question is not whether we can predict better. The question is whether <em>prediction is the right category of activity</em> for this type of system.&rdquo;</p>
+    <p class="quote-attr">&mdash; The AQL Foundation</p>
+  </div>
+</div>
+
+<!-- ============================================
+     FRAMEWORK — six category errors (surface preview)
+     ============================================ -->
+<section id="framework" class="section-dark" style="position:relative; overflow:hidden;">
+  <canvas id="errors-canvas" class="section-canvas"></canvas>
+  <div class="container" style="position:relative; z-index:2;">
+    <p class="section-label reveal">The AQL Foundation</p>
+    <h2 class="section-title reveal reveal-delay-1">Six Ways of Seeing Differently</h2>
+    <p class="section-intro reveal reveal-delay-2">We identified six foundational assumptions in traditional investment management that belong to the wrong logical category. Each one, once seen, changes what becomes visible next.</p>
+
+    <div class="errors-preview">
+      <div class="error-card reveal reveal-delay-1">
+        <p class="error-number">01</p>
+        <h3 class="error-title">Cognitive Boundaries</h3>
+        <p class="error-desc">What if the limits of analysis aren't obstacles to overcome, but permanent properties of complex systems?</p>
+      </div>
+      <div class="error-card reveal reveal-delay-2">
+        <p class="error-number">02</p>
+        <h3 class="error-title">System Type</h3>
+        <p class="error-desc">Markets are treated as complicated. They are complex. The distinction determines whether prediction is even possible.</p>
+      </div>
+      <div class="error-card reveal reveal-delay-3">
+        <p class="error-number">03</p>
+        <h3 class="error-title">Emergence</h3>
+        <p class="error-desc">Unexpected market behaviour isn't error. It's the fundamental property of systems where the whole exceeds the sum of parts.</p>
+      </div>
+      <div class="error-card reveal reveal-delay-4">
+        <p class="error-number">04</p>
+        <h3 class="error-title">Statistical Type</h3>
+        <p class="error-desc">Averages describe populations. Your wealth is a single path through time. These are different categories of mathematics.</p>
+      </div>
+      <div class="error-card reveal reveal-delay-5">
+        <p class="error-number">05</p>
+        <h3 class="error-title">Risk</h3>
+        <p class="error-desc">Risk isn't something an asset has. It's something that emerges in the relationship between investor and investment.</p>
+      </div>
+      <div class="error-card reveal reveal-delay-6">
+        <p class="error-number">06</p>
+        <h3 class="error-title">Time</h3>
+        <p class="error-desc">Markets don't unfold in smooth, continuous time. They move in discrete events, regime shifts, and phase transitions.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:3rem;" class="reveal">
+      <a href="#" class="btn-secondary">Examine the Foundations &rarr;</a>
+    </div>
+
+    <div class="metrics-bar reveal">
+      <div class="metric">
+        <div class="metric-value">120+</div>
+        <div class="metric-label">Years Combined Experience</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">6</div>
+        <div class="metric-label">Category Errors Identified</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">100%</div>
+        <div class="metric-label">Liquid Instruments</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">Daily</div>
+        <div class="metric-label">Adaptive Recalibration</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     APPROACH: DARE & CQI
+     ============================================ -->
+<section id="approach" class="section-light">
+  <div class="container">
+    <p class="section-label reveal">How It Works</p>
+    <h2 class="section-title reveal reveal-delay-1">From Prediction to Adaptation</h2>
+    <p class="section-intro reveal reveal-delay-2">Seeing the problems clearly was the first step. We then built two systems designed for the world as it actually is&mdash;complex, path-dependent, and emergent.</p>
+
+    <div class="approach-grid">
+      <div class="approach-card reveal reveal-delay-3">
+        <div class="approach-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>DARE&trade;</h3>
+        <span class="trademark">Dynamic Asset Risk Engine</span>
+        <p>An adaptive engine that probes market conditions, senses emergent regime changes, and responds mechanically&mdash;without prediction, without forecasting, without assuming knowledge that complex systems cannot provide.</p>
+        <ul class="approach-features">
+          <li>Probe-Sense-Respond methodology for complex systems</li>
+          <li>Dynamic incrementalism over static optimisation</li>
+          <li>Mechanical adjustments&mdash;no subjective override</li>
+          <li>Daily recalibration across liquid instruments</li>
+        </ul>
+        <a href="#" class="btn-ghost" style="margin-top:1rem;">Explore DARE&trade; in depth &rarr;</a>
+      </div>
+
+      <div class="approach-card reveal reveal-delay-4">
+        <div class="approach-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3>Quantrend CQI&trade;</h3>
+        <span class="trademark">Compounding Quality Indicator</span>
+        <p>A thermometer, not a thermostat. CQI measures the path characteristics of wealth accumulation&mdash;the quality of compounding rather than the quantity of returns. How you get there matters as much as where you arrive.</p>
+        <ul class="approach-features">
+          <li>Measures compounding quality, not just returns</li>
+          <li>Path-dependent analysis over endpoint measurement</li>
+          <li>Vector objective&mdash;direction and quality of travel</li>
+          <li>Real-time confidence metric for adaptive process</li>
+        </ul>
+        <a href="#" class="btn-ghost" style="margin-top:1rem;">Explore CQI&trade; in depth &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     TEAM
+     ============================================ -->
+<section id="team" class="section-dark">
+  <div class="container">
+    <p class="section-label reveal">The Founders</p>
+    <h2 class="section-title reveal reveal-delay-1">Built on Decades of Partnership</h2>
+    <p class="section-intro reveal reveal-delay-2">AQL&rsquo;s founders have built businesses together for decades&mdash;across futures markets, managed investment portfolios, and financial technology. Insight into execution, consistently.</p>
+
+    <div class="team-grid">
+      <div class="team-card reveal reveal-delay-1">
+        <div class="team-avatar">DA</div>
+        <h3 class="team-name">David M. Anderson</h3>
+        <p class="team-role">Executive Chairman &amp; Founder</p>
+        <p class="team-bio">Pioneer of UK futures markets with five decades in global finance. Former Director of the UK Securities and Investments Board. Strategic architect and governance steward.</p>
+      </div>
+      <div class="team-card reveal reveal-delay-2">
+        <div class="team-avatar">JF</div>
+        <h3 class="team-name">Jeffrey H. Farrington</h3>
+        <p class="team-role">Chief Executive Officer &amp; Co-Founder</p>
+        <p class="team-bio">Over 40 years spanning commodities, trade finance, Managed Futures, and wealth management. Systems thinker focused on adaptive portfolio design and real-world risk management.</p>
+      </div>
+      <div class="team-card reveal reveal-delay-3">
+        <div class="team-avatar">DS</div>
+        <h3 class="team-name">Don G. Smiley</h3>
+        <p class="team-role">Chief Technology Officer &amp; Co-Founder</p>
+        <p class="team-bio">Over 30 years in quantitative finance and software engineering. Lead architect of the DARE&trade; platform. Expert in adaptive, ensemble-based portfolio systems.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     INSIGHTS
+     ============================================ -->
+<section id="insights" class="section-alt">
+  <div class="container">
+    <p class="section-label reveal">Insights</p>
+    <h2 class="section-title reveal reveal-delay-1">Thinking in Public</h2>
+    <p class="section-intro reveal reveal-delay-2">Foundational research, frameworks, and commentary on complexity, markets, and a different way of seeing.</p>
+
+    <div class="insights-grid">
+      <div class="insight-card reveal reveal-delay-1">
+        <span class="insight-tag">Foundation</span>
+        <h3 class="insight-title">The Six Category Errors in Investment Management</h3>
+        <p class="insight-excerpt">The foundational framework: six ways the investment industry thinks one thing is actually another&mdash;and why it persists.</p>
+        <p class="insight-meta">AQL Foundation &middot; Version 6.00</p>
+      </div>
+      <div class="insight-card reveal reveal-delay-2">
+        <span class="insight-tag">Complexity</span>
+        <h3 class="insight-title">The Emergent Objective</h3>
+        <p class="insight-excerpt">Why compounding is an emergent property of path quality&mdash;not a target to be optimised. The case for vector objectives.</p>
+        <p class="insight-meta">Core Research</p>
+      </div>
+      <div class="insight-card reveal reveal-delay-3">
+        <span class="insight-tag">Systems</span>
+        <h3 class="insight-title">The Persistence Problem</h3>
+        <p class="insight-excerpt">Why the investment industry cannot self-correct its foundational assumptions. The structural anatomy of a persistent equilibrium.</p>
+        <p class="insight-meta">Core Research</p>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:3rem;" class="reveal">
+      <a href="#" class="btn-ghost">View all research &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     PROGRESSIVE DEPTH PATHWAYS
+     ============================================ -->
+<section class="section-dark" style="padding-top:5rem; padding-bottom:5rem; position:relative; overflow:hidden;">
+  <canvas id="pathways-canvas" class="section-canvas"></canvas>
+  <div class="container" style="position:relative; z-index:2;">
+    <p class="section-label reveal" style="text-align:center;">Go Deeper</p>
+    <h2 class="section-title reveal reveal-delay-1" style="text-align:center;">Choose Your Depth</h2>
+    <p class="section-intro reveal reveal-delay-2" style="text-align:center; margin-left:auto; margin-right:auto;">Like walking into calm water. Start where you are. Go as deep as your curiosity takes you.</p>
+
+    <div class="pathways-grid">
+      <a href="#" class="pathway-card reveal reveal-delay-1">
+        <p class="pathway-depth">Surface</p>
+        <h3 class="pathway-title">Explore the Idea</h3>
+        <p class="pathway-desc">Story-driven, metaphor-rich. What does a different way of seeing markets actually look like?</p>
+        <span class="pathway-link">Begin here &rarr;</span>
+      </a>
+      <a href="#" class="pathway-card reveal reveal-delay-2">
+        <p class="pathway-depth">Mid-depth</p>
+        <h3 class="pathway-title">See How It Works</h3>
+        <p class="pathway-desc">Evidence-based, comparative. How DARE&trade; and CQI&trade; translate philosophy into adaptive process.</p>
+        <span class="pathway-link">See the mechanics &rarr;</span>
+      </a>
+      <a href="#" class="pathway-card reveal reveal-delay-3">
+        <p class="pathway-depth">Deep</p>
+        <h3 class="pathway-title">Examine the Foundations</h3>
+        <p class="pathway-desc">Rigorous, referenced, peer-to-peer. The complete intellectual architecture&mdash;from Ryle to Peters to Snowden.</p>
+        <span class="pathway-link">Read the research &rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CONTACT
+     ============================================ -->
+<section id="contact" class="section-dark" style="border-top: 1px solid rgba(255,255,255,0.06);">
+  <div class="container">
+    <div class="contact-inner">
+      <p class="section-label reveal">Get in Touch</p>
+      <h2 class="section-title reveal reveal-delay-1">Begin the Conversation</h2>
+      <p class="reveal reveal-delay-2">Whether you are an institutional investor, academic partner, or simply curious about a different way of seeing markets, we would welcome hearing from you.</p>
+      <form class="contact-form reveal reveal-delay-3" onsubmit="event.preventDefault(); alert('This is a prototype. Form submission would be handled in production.')">
+        <input type="text" placeholder="Name" required>
+        <input type="email" placeholder="Email" required>
+        <input type="text" placeholder="Organisation" class="full-width">
+        <textarea placeholder="What are you curious about?" class="full-width"></textarea>
+        <button type="submit" class="btn-primary full-width">Send Message &rarr;</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer>
+  <div class="footer-content">
+    <div class="footer-brand">AQL</div>
+    <div class="footer-links">
+      <a href="#philosophy">Our Thinking</a>
+      <a href="#framework">Framework</a>
+      <a href="#approach">Methodology</a>
+      <a href="#insights">Insights</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+    <div class="footer-legal">&copy; 2026 Anderson Quantrend Limited. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- ============================================
+     JAVASCRIPT
+     ============================================ -->
+<script>
+// ============================================
+// BOIDS MURMURATION — HERO (full simulation)
+// ============================================
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let cw, ch, dpr;
+  const boids = [];
+  const NUM_BOIDS = 350;
+
+  // Boids parameters
+  const VISUAL_RANGE = 75;
+  const SEPARATION_DIST = 22;
+  const COHESION_FACTOR = 0.003;
+  const ALIGNMENT_FACTOR = 0.04;
+  const SEPARATION_FACTOR = 0.06;
+  const MAX_SPEED = 2.8;
+  const MIN_SPEED = 1.0;
+  const MARGIN = 80;
+  const TURN_FACTOR = 0.15;
+  const CONNECTION_DIST = 45;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    cw = canvas.offsetWidth;
+    ch = canvas.offsetHeight;
+    canvas.width = cw * dpr;
+    canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function init() {
+    resize();
+    for (let i = 0; i < NUM_BOIDS; i++) {
+      boids.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 3,
+        vy: (Math.random() - 0.5) * 3,
+        size: Math.random() * 1.5 + 1
+      });
+    }
+  }
+
+  function update() {
+    for (let i = 0; i < boids.length; i++) {
+      const b = boids[i];
+      let cohX = 0, cohY = 0, aliX = 0, aliY = 0, sepX = 0, sepY = 0;
+      let neighbors = 0;
+
+      for (let j = 0; j < boids.length; j++) {
+        if (i === j) continue;
+        const o = boids[j];
+        const dx = o.x - b.x;
+        const dy = o.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < VISUAL_RANGE) {
+          cohX += o.x;
+          cohY += o.y;
+          aliX += o.vx;
+          aliY += o.vy;
+          neighbors++;
+
+          if (dist < SEPARATION_DIST) {
+            sepX -= dx / Math.max(dist, 1);
+            sepY -= dy / Math.max(dist, 1);
+          }
+        }
+      }
+
+      if (neighbors > 0) {
+        // Cohesion: steer toward average position
+        b.vx += (cohX / neighbors - b.x) * COHESION_FACTOR;
+        b.vy += (cohY / neighbors - b.y) * COHESION_FACTOR;
+        // Alignment: match average velocity
+        b.vx += (aliX / neighbors - b.vx) * ALIGNMENT_FACTOR;
+        b.vy += (aliY / neighbors - b.vy) * ALIGNMENT_FACTOR;
+      }
+      // Separation: avoid crowding
+      b.vx += sepX * SEPARATION_FACTOR;
+      b.vy += sepY * SEPARATION_FACTOR;
+
+      // Keep within bounds (soft edges)
+      if (b.x < MARGIN) b.vx += TURN_FACTOR;
+      if (b.x > cw - MARGIN) b.vx -= TURN_FACTOR;
+      if (b.y < MARGIN) b.vy += TURN_FACTOR;
+      if (b.y > ch - MARGIN) b.vy -= TURN_FACTOR;
+
+      // Speed limits
+      const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+      if (speed > MAX_SPEED) { b.vx = (b.vx / speed) * MAX_SPEED; b.vy = (b.vy / speed) * MAX_SPEED; }
+      if (speed < MIN_SPEED) { b.vx = (b.vx / speed) * MIN_SPEED; b.vy = (b.vy / speed) * MIN_SPEED; }
+
+      b.x += b.vx;
+      b.y += b.vy;
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cw, ch);
+
+    // Draw connections (subtle)
+    for (let i = 0; i < boids.length; i++) {
+      for (let j = i + 1; j < boids.length; j++) {
+        const dx = boids[i].x - boids[j].x;
+        const dy = boids[i].y - boids[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < CONNECTION_DIST) {
+          const alpha = (1 - dist / CONNECTION_DIST) * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(boids[i].x, boids[i].y);
+          ctx.lineTo(boids[j].x, boids[j].y);
+          ctx.strokeStyle = `rgba(20, 184, 166, ${alpha})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw boids
+    for (const b of boids) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(20, 184, 166, 0.7)';
+      ctx.fill();
+
+      // Subtle glow on larger particles
+      if (b.size > 2) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.size * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(20, 184, 166, 0.06)';
+        ctx.fill();
+      }
+    }
+
+    update();
+    requestAnimationFrame(draw);
+  }
+
+  init();
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ============================================
+// HERO TEXT REVEAL — delayed after murmuration loads
+// ============================================
+setTimeout(() => {
+  document.getElementById('heroContent').classList.add('revealed');
+  document.getElementById('navbar').classList.add('visible');
+}, 2500);
+setTimeout(() => {
+  document.getElementById('heroScroll').classList.add('visible');
+}, 4000);
+
+// ============================================
+// PHILOSOPHY — smaller murmuration (lighter-weight)
+// ============================================
+(function() {
+  const canvas = document.getElementById('philosophy-canvas');
+  const ctx = canvas.getContext('2d');
+  let cw, ch, dpr;
+  const particles = [];
+  const NUM = 120;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    cw = canvas.offsetWidth; ch = canvas.offsetHeight;
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function init() {
+    resize();
+    for (let i = 0; i < NUM; i++) {
+      particles.push({
+        x: Math.random() * cw, y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5,
+        size: Math.random() * 1.5 + 0.8
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(0, 0, cw, ch);
+
+    for (const p of particles) {
+      let cohX = 0, cohY = 0, sepX = 0, sepY = 0, aliX = 0, aliY = 0, n = 0;
+      for (const o of particles) {
+        if (o === p) continue;
+        const dx = o.x - p.x, dy = o.y - p.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 55) {
+          cohX += o.x; cohY += o.y; aliX += o.vx; aliY += o.vy; n++;
+          if (d < 18) { sepX -= dx/d; sepY -= dy/d; }
+        }
+      }
+      if (n > 0) {
+        p.vx += (cohX/n - p.x) * 0.002 + (aliX/n - p.vx) * 0.03 + sepX * 0.05;
+        p.vy += (cohY/n - p.y) * 0.002 + (aliY/n - p.vy) * 0.03 + sepY * 0.05;
+      }
+      p.vx += (cw/2 - p.x) * 0.00008;
+      p.vy += (ch/2 - p.y) * 0.00008;
+      const s = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
+      if (s > 2) { p.vx = p.vx/s*2; p.vy = p.vy/s*2; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = cw; if (p.x > cw) p.x = 0;
+      if (p.y < 0) p.y = ch; if (p.y > ch) p.y = 0;
+    }
+
+    // connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 45) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(13,148,136,${0.12*(1-d/45)})`;
+          ctx.lineWidth = 0.4;
+          ctx.stroke();
+        }
+      }
+    }
+    for (const p of particles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(20,184,166,0.65)';
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  init(); draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ============================================
+// AMBIENT PARTICLES — errors section background
+// ============================================
+(function() {
+  const canvas = document.getElementById('errors-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let cw, ch, dpr;
+  const dots = [];
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    cw = canvas.offsetWidth; ch = canvas.offsetHeight;
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function init() {
+    resize();
+    for (let i = 0; i < 60; i++) {
+      dots.push({
+        x: Math.random() * cw, y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+        size: Math.random() * 1.5 + 0.5, alpha: Math.random() * 0.3 + 0.1
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cw, ch);
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > cw) d.vx *= -1;
+      if (d.y < 0 || d.y > ch) d.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.size, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(20,184,166,${d.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  init(); draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ============================================
+// AMBIENT PARTICLES — pathways section
+// ============================================
+(function() {
+  const canvas = document.getElementById('pathways-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let cw, ch, dpr;
+  const dots = [];
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    cw = canvas.offsetWidth; ch = canvas.offsetHeight;
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function init() {
+    resize();
+    for (let i = 0; i < 40; i++) {
+      dots.push({
+        x: Math.random() * cw, y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+        size: Math.random() + 0.5, alpha: Math.random() * 0.2 + 0.05
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cw, ch);
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > cw) d.vx *= -1;
+      if (d.y < 0 || d.y > ch) d.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.size, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(20,184,166,${d.alpha})`;
+      ctx.fill();
+    }
+
+    // sparse connections
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i+1; j < dots.length; j++) {
+        const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 100) {
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x, dots[i].y);
+          ctx.lineTo(dots[j].x, dots[j].y);
+          ctx.strokeStyle = `rgba(13,148,136,${0.04*(1-d/100)})`;
+          ctx.lineWidth = 0.3;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  init(); draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ============================================
+// SCROLL EFFECTS
+// ============================================
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Reveal on scroll
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+revealEls.forEach(el => obs.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('navLinks').classList.remove('open'); }
+  });
+});
+
+// Counter animation
+const metricValues = document.querySelectorAll('.metric-value');
+const mObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const txt = el.textContent;
+      if (txt.includes('+')) animateCounter(el, 0, parseInt(txt), '+');
+      else if (txt === '100%') animateCounter(el, 0, 100, '%');
+      else if (txt === '6') animateCounter(el, 0, 6, '');
+      mObs.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+function animateCounter(el, start, end, suffix) {
+  const dur = 1500, st = performance.now();
+  function up(now) {
+    const p = Math.min((now - st) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(start + (end - start) * e) + suffix;
+    if (p < 1) requestAnimationFrame(up);
+  }
+  requestAnimationFrame(up);
+}
+
+metricValues.forEach(el => { if (el.textContent !== 'Daily') mObs.observe(el); });
+</script>
+
+</body>
+</html>
